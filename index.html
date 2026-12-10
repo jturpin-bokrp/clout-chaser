@@ -342,9 +342,10 @@ function setSmudge(on){S&&(S.smudge=on);$('smudge').style.opacity=on?.85:0;$('wi
 $('cam').addEventListener('pointerdown',e=>{if(e.target.closest('.camctl'))return;if(S.smudge){setSmudge(false);SFX.wipe();S.nextSmudge=rnd(12,20)}});
 function spawnBomb(){const id=pick(LOCS[S.loc].b),B=BOMB[id],el=document.createElement('img');el.className='bomb';el.src=A+id+'.webp';el.alt='';const w=B.w*360;el.style.width=w+'px';scene.insertBefore(el,$('smudge'));
   const dir=Math.random()<.5?1:-1;S.bomb={id,B,el,w,dir,t:0,dur:B.k==='peek'?2.6:rnd(2.2,3),y:B.k==='fly'?rnd(.08,.3):0}}
+const GROUND=166; /* keep walkers above the shutter row (.camctl: bottom 82 + 76 tall) */
 function stepBomb(dt){const b=S.bomb;if(!b)return;b.t+=dt;const u=b.t/b.dur,W=360,H=uiH+160;let cx,top;
-  if(b.B.k==='peek'){const e=u<.18?u/.18:u>.82?(1-u)/.18:1;cx=b.dir>0?-b.w/2+e*b.w*.62:W+b.w/2-e*b.w*.62;top=H-b.w*1.05-70}
-  else{cx=b.dir>0?-b.w/2+u*(W+b.w):W+b.w/2-u*(W+b.w);top=b.B.k==='fly'?H*b.y+Math.sin(b.t*9)*14:H-b.w-70-Math.abs(Math.sin(b.t*8))*22}
+  if(b.B.k==='peek'){const e=u<.18?u/.18:u>.82?(1-u)/.18:1;cx=b.dir>0?-b.w/2+e*b.w*.62:W+b.w/2-e*b.w*.62;top=H-b.w*1.05-GROUND}
+  else{cx=b.dir>0?-b.w/2+u*(W+b.w):W+b.w/2-u*(W+b.w);top=b.B.k==='fly'?H*b.y+Math.sin(b.t*9)*14:H-b.w-GROUND-Math.abs(Math.sin(b.t*8))*22}
   const flip=(b.B.k==='peek'?b.dir<0:b.dir<0)?-1:1;b.el.style.transform=`translate(${cx-b.w/2}px,${top}px) scaleX(${flip})`;
   b.cx=cx;if(u>=1){b.el.remove();S.bomb=null;S.nextBomb=rnd(3.5,7)-S.loc*.4}}
 function bombIn(){const b=S.bomb;if(!b)return false;const l=Math.max(0,b.cx-b.w/2),r=Math.min(360,b.cx+b.w/2);return (r-l)/b.w>.3}
