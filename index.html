@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Clout Chaser</title>
+<meta name="claude:search" content="A first-person browser game where you play an influencer looking at their own phone. Swipe through brand-deal DMs to sign real sponsors and reject scams, then snap selfies at the right moment for an A+ to F grade. Pastel pop-art illustrated scenes across a day from bedroom to rooftop sunset; arcade score-attack in the style of a phone simulator.">
+<link rel="icon" href="assets/app_icon.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, glossy, Gen-Z pop — the phone is the whole interface
+   IDEA: you ARE the influencer; the screen in your hands is the game board
+   PICTURE: illustrated hands holding a live phone over a blurred location
+   COLOUR and TYPE: pastel pink/teal/lilac on deep plum; Fredoka + DM Sans
+   LAYOUT: one full-bleed scene, phone centred, overlays for title/results */
+:root{color-scheme:light dark;--plum:#2a1640;--pink:#ff5fae;--teal:#3fcfbf;--lilac:#a98bff;--ink:#2a1640;--glass:rgba(255,255,255,.78)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--plum);color:var(--ink);font:16px/1.45 'DM Sans',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+h1,h2,h3,b.f{font-family:Fredoka,'DM Sans',sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;overflow:hidden}
+.bg{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;filter:blur(2px) saturate(1.1);transition:opacity 1s}
+#rig{position:absolute;inset:0;animation:sway 7s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-4px,6px) rotate(-.4deg)}}
+.hands{position:absolute;pointer-events:none;transition:opacity .35s;max-width:none}
+#screen{position:absolute;overflow:hidden;border-radius:7%/3.4%;background:#fdf6ff;transition:left .45s cubic-bezier(.3,.7,.2,1),top .45s cubic-bezier(.3,.7,.2,1),width .45s cubic-bezier(.3,.7,.2,1),height .45s cubic-bezier(.3,.7,.2,1),transform .45s cubic-bezier(.3,.7,.2,1)}
+#ui{position:absolute;left:0;top:0;width:360px;transform-origin:0 0;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(170deg,#fff1fa,#efe9ff 55%,#e3faf6);transition:transform .45s cubic-bezier(.3,.7,.2,1),height .45s cubic-bezier(.3,.7,.2,1)}
+#ui.shake{animation:shake .45s}
+@keyframes shake{20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}
+.shell{position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:30}
+.shell button{width:44px;height:44px;border-radius:50%;background:rgba(42,22,64,.55);color:#fff;backdrop-filter:blur(8px);display:grid;place-items:center}
+.shell svg{width:22px;height:22px}
+</style>
+<div id="stage">
+  <img class="bg" id="bg1" alt=""><img class="bg" id="bg2" alt="" style="opacity:0">
+  <div id="rig">
+    <div id="screen"><div id="ui">
+
+<style>
+.status{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font:700 13px 'DM Sans';position:relative;z-index:3}
+.island{position:absolute;left:50%;top:7px;width:92px;height:24px;margin-left:-46px;background:#111;border-radius:14px}
+.st-r{display:flex;align-items:center;gap:6px}
+.hud{flex:none;display:flex;align-items:center;gap:10px;padding:6px 14px 8px;position:relative;z-index:3}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid var(--pink);background:#fff}
+.fol{flex:1;line-height:1.05}
+.fol b{font:700 24px Fredoka;display:block}
+.fol span{font-size:12px;opacity:.7}
+.cash{background:var(--ink);color:#fff;border-radius:20px;padding:6px 12px;font:600 16px Fredoka;white-space:nowrap}
+.prog{position:absolute;left:14px;right:14px;bottom:0;height:4px;border-radius:4px;background:rgba(42,22,64,.12);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--lilac),var(--pink))}
+#ui.cam .status,#ui.cam .hud{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+#ui.cam .hud{background:linear-gradient(rgba(30,10,50,.35),transparent)}
+#ui.cam .status{background:rgba(30,10,50,.35)}
+#ui.cam .cash{background:rgba(255,255,255,.9);color:var(--ink);text-shadow:none}
+#ui.cam .prog{background:rgba(255,255,255,.3)}
+.main{flex:1;position:relative}
+.tabs{flex:none;height:70px;display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);position:relative;z-index:3;border-top:1px solid rgba(42,22,64,.08)}
+#ui.cam .tabs{background:rgba(25,10,40,.55);color:#fff;border:0}
+.tab{background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px 'DM Sans';opacity:.55;width:110px;min-height:48px;position:relative}
+.tab.on{opacity:1}
+.tab svg{width:26px;height:26px}
+.badge{position:absolute;top:-4px;left:62px;background:var(--pink);color:#fff;font:700 11px 'DM Sans';border-radius:10px;padding:1px 6px;display:none}
+.toast{position:absolute;left:50%;top:96px;transform:translate(-50%,-20px);opacity:0;z-index:8;background:var(--ink);color:#fff;font:600 13px 'DM Sans';padding:8px 14px;border-radius:18px;white-space:nowrap;transition:.3s;pointer-events:none;max-width:330px;overflow:hidden;text-overflow:ellipsis}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast.bad{background:#e2264d}.toast.good{background:#13a594}
+.notif{position:absolute;left:10px;right:10px;top:-80px;z-index:9;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:18px;padding:10px 12px;box-shadow:0 8px 24px rgba(42,22,64,.25);transition:top .35s cubic-bezier(.3,.7,.2,1);color:var(--ink);text-align:left}
+.notif.on{top:40px}
+.notif img{width:40px;height:40px;object-fit:contain}
+.notif b{display:block;font-size:14px}.notif span{font-size:12px;opacity:.7}
+</style>
+      <div class="status"><span id="clock">8:00</span><div class="island"></div><span class="st-r"><span id="locn">Bedroom</span><svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="currentColor"/><rect id="batt" x="2.5" y="2.5" width="16" height="7" rx="1.5" fill="currentColor"/><rect x="21.5" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg></span></div>
+      <div class="hud"><img class="av" src="assets/inf_avatar.webp" alt=""><div class="fol"><b id="fol">10.0K</b><span>followers</span></div><div class="cash" id="cash">$0</div><div class="prog"><i id="prog"></i></div></div>
+      <div class="main">
+
+<style>
+#dm{position:absolute;inset:0;display:flex;flex-direction:column;padding:6px 16px 10px}
+.dmh{display:flex;justify-content:space-between;align-items:baseline;margin:2px 4px 8px}
+.dmh h2{margin:0;font-size:22px}.dmh span{font-size:13px;opacity:.65}
+.stack{flex:1;position:relative}
+.card{position:absolute;inset:0;background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(42,22,64,.14);padding:14px;display:flex;flex-direction:column;touch-action:none;cursor:grab;transition:transform .3s,opacity .3s}
+.card.back{transform:translateY(10px) scale(.95);opacity:.6;pointer-events:none}
+.card.drag{transition:none}
+.ch{display:flex;align-items:center;gap:10px}
+.ch img{width:58px;height:58px;object-fit:contain}
+.ch div{flex:1;line-height:1.15}.ch b{font:600 18px Fredoka}.ch small{display:block;font-size:12px;opacity:.6}
+.pay{font:700 22px Fredoka;color:#13a594;white-space:nowrap}
+.pimg{flex:1;min-height:60px;display:grid;place-items:center;position:relative}
+.pimg img{max-height:100%;max-width:70%;object-fit:contain;position:absolute;inset:0;margin:auto}
+.msg{background:#f4efff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;margin:6px 0 8px;line-height:1.35}
+.terms{display:flex;flex-wrap:wrap;gap:6px}
+.terms span{font-size:12px;font-weight:700;background:#fff0f8;color:#b8237a;border-radius:10px;padding:3px 9px}
+.exp{height:5px;border-radius:4px;background:#eee;margin-top:10px;overflow:hidden}
+.exp i{display:block;height:100%;background:var(--pink);width:100%}
+.stamp-lbl{position:absolute;top:22px;font:700 24px Fredoka;padding:4px 12px;border:3px solid;border-radius:12px;opacity:0;pointer-events:none}
+.stamp-lbl.yes{left:18px;color:#13a594;transform:rotate(-12deg)}
+.stamp-lbl.no{right:18px;color:#e2264d;transform:rotate(12deg)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:rgba(42,22,64,.6)}
+.empty h3{margin:0 0 6px;color:var(--ink);font-size:20px}
+.acts{display:flex;justify-content:center;gap:34px;padding-top:12px}
+.acts button{width:62px;height:62px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(42,22,64,.16);display:grid;place-items:center}
+.acts button:active{transform:scale(.92)}
+.acts svg{width:28px;height:28px}
+</style>
+        <section id="dm">
+          <div class="dmh"><h2>Brand deals</h2><span id="qn">0 waiting</span></div>
+          <div class="stack" id="stack"><div class="empty" id="empty"><div><h3>Inbox zero</h3>Go take selfies. Brands slide in while you post.</div></div></div>
+          <div class="acts"><button id="no" aria-label="Decline deal"><svg viewBox="0 0 24 24" fill="none" stroke="#e2264d" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="yes" aria-label="Accept deal"><svg viewBox="0 0 24 24" fill="none" stroke="#13a594" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>
+        </section>
+
+<style>
+#cam{position:absolute;left:0;right:0;display:none;overflow:hidden;background:#000;touch-action:none}
+#ui.cam #cam{display:block}
+#ui.cam #dm{display:none}
+#scene{position:absolute;inset:0}
+#scene>img{position:absolute;pointer-events:none}
+#cbg{inset:0;width:100%;height:100%;object-fit:cover}
+.pose{left:50%;bottom:0;width:96%;transform:translateX(-50%);opacity:0}
+.pose.on{opacity:1}
+.bomb{left:0;top:0;will-change:transform}
+#prod{left:12px;width:96px;transform:rotate(-9deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.3));display:none}
+#adtag{position:absolute;left:14px;background:#fff;color:var(--ink);font:700 12px 'DM Sans';padding:3px 9px;border-radius:10px;display:none;z-index:2}
+#smudge{inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s;mix-blend-mode:screen}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#stamp{position:absolute;left:50%;top:38%;width:170px;margin:-85px 0 0 -85px;opacity:0;pointer-events:none;z-index:4}
+#why{position:absolute;left:0;right:0;top:calc(38% + 92px);text-align:center;color:#fff;font:600 17px Fredoka;text-shadow:0 2px 6px rgba(0,0,0,.6);opacity:0;z-index:4;pointer-events:none}
+.meter{position:absolute;right:46px;top:118px;width:16px;height:40%;border-radius:10px;background:linear-gradient(#fff8c4,#ffd36b 30%,#ff8ad0 50%,#7b6ad8 70%,#1d1240);box-shadow:0 0 0 2px rgba(255,255,255,.8);z-index:3}
+.meter .zone{position:absolute;left:-5px;right:-5px;top:38%;height:24%;border:2px solid #fff;border-radius:8px}
+.meter .knob{position:absolute;left:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.meter .knob svg{width:20px;height:20px}
+.mlbl{position:absolute;right:37px;top:calc(118px + 40% + 10px);color:#fff;font:700 11px 'DM Sans';text-shadow:0 1px 3px #000;z-index:3;width:34px;text-align:center}
+.camctl{position:absolute;left:0;right:0;bottom:82px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;z-index:3}
+.shut{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.35);border:4px solid #fff;display:grid;place-items:center}
+.shut i{width:58px;height:58px;border-radius:50%;background:#fff;display:block;transition:transform .1s}
+.shut:active i{transform:scale(.85)}
+.shut.cool{opacity:.5}
+.thumb{width:50px;height:50px;border-radius:12px;border:2px solid #fff;overflow:hidden;position:relative;background:rgba(255,255,255,.2)}
+.thumb img{position:absolute}
+.thumb .g{width:26px;right:-2px;bottom:-2px;z-index:2}
+.streak{width:50px;text-align:center;color:#fff;font:700 15px Fredoka;text-shadow:0 1px 4px #000}
+.streak img{width:30px;display:block;margin:0 auto -2px}
+.hint{position:absolute;left:24px;right:84px;top:118px;color:#fff;font:600 13px 'DM Sans';text-shadow:0 1px 4px rgba(0,0,0,.7);z-index:3;line-height:1.3;transition:opacity .5s}
+.wipe{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);background:rgba(255,255,255,.9);color:var(--ink);font:700 14px 'DM Sans';padding:8px 14px;border-radius:16px;display:none;z-index:4;pointer-events:none}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+#fx img{position:absolute;left:0;top:0;width:44px}
+.travel{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:rgba(42,22,64,.55);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s;text-align:center;color:#fff}
+.travel.on{opacity:1}
+.travel small{font:700 13px 'DM Sans';opacity:.8;letter-spacing:.02em}
+.travel h2{font-size:40px;margin:4px 0 0}
+.travel p{margin:2px 0 0;font:600 18px Fredoka;opacity:.9}
+</style>
+        <section id="cam">
+          <div id="scene">
+            <img id="cbg" alt="">
+            <img id="prod" alt="">
+            <img id="smudge" src="assets/lens_smudge.webp" alt="">
+          </div>
+          <div id="adtag"></div>
+          <div class="hint" id="hint">Snap when the pose is cute and the light is in the white box. Watch for photobombers.</div>
+          <div class="meter"><div class="zone"></div><div class="knob" id="knob"><svg viewBox="0 0 24 24" fill="#ffb627"><circle cx="12" cy="12" r="5"/><g stroke="#ffb627" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></div></div>
+          <div class="mlbl">light</div>
+          <div class="wipe" id="wipe">Tap to wipe the lens</div>
+          <div id="flash"></div>
+          <img id="stamp" alt=""><div id="why"></div>
+          <div class="camctl"><div class="thumb" id="thumb"></div><button class="shut" id="shut" aria-label="Take selfie"><i></i></button><div class="streak" id="streak"></div></div>
+        </section>
+      </div>
+      <nav class="tabs">
+        <button class="tab on" id="tdm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Deals<span class="badge" id="badge">0</span></button>
+        <button class="tab" id="tcam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
+      </nav>
+      <div class="toast" id="toast"></div>
+      <button class="notif" id="notif"><img alt="" id="nimg"><span><b id="nt"></b><span>sent you a brand deal</span></span></button>
+      <div id="fx"></div>
+      <div class="travel" id="travel"><div><small>NEXT STOP</small><h2 id="tvn"></h2><p id="tvt"></p></div></div>
+    </div></div>
+    <img class="hands" id="hA" src="assets/hands_phone.webp" alt="">
+    <img class="hands" id="hB" src="assets/hands_phone_selfie.webp" alt="" style="opacity:0">
+  </div>
+</div>
+<div class="shell"><button id="mute" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button></div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;overflow:auto;transition:opacity .4s}
+.ov.hide{opacity:0;pointer-events:none}
+#title{background:#2a1640}
+#title .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
+#title::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(42,22,64,.92) 0%,rgba(42,22,64,.55) 45%,rgba(42,22,64,0) 70%)}
+.tc{position:relative;z-index:1;color:#fff;padding:24px max(6vw,20px);max-width:560px}
+.tc .logo{width:min(440px,84vw);display:block;margin-left:-10px;filter:drop-shadow(0 6px 20px rgba(0,0,0,.35))}
+.tc p{font-size:17px;margin:6px 0 22px;max-width:420px}
+.go{background:var(--pink);color:#fff;font:600 22px Fredoka;padding:14px 34px;border-radius:40px;box-shadow:0 8px 0 #c42f82,0 14px 30px rgba(0,0,0,.3);min-height:56px}
+.go:active{transform:translateY(4px);box-shadow:0 4px 0 #c42f82}
+.go:disabled{opacity:.6;cursor:wait}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px;font-size:13px}
+.how div{background:rgba(255,255,255,.12);border-radius:14px;padding:10px}
+.how b{display:block;font:600 15px Fredoka;margin-bottom:2px}
+.keys{font-size:12px;opacity:.7;margin-top:14px}
+@media(max-width:600px){#title::after{background:linear-gradient(0deg,rgba(42,22,64,.95) 35%,rgba(42,22,64,.2) 75%)}#title{align-items:flex-end}.how{grid-template-columns:1fr}.how div{padding:7px 10px}.keys{display:none}}
+#res{background:rgba(42,22,64,.72);backdrop-filter:blur(10px);justify-content:center;padding:20px}
+.rc{background:#fff;border-radius:28px;padding:26px 24px;width:min(420px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.rc small{font-weight:700;color:var(--pink);font-size:13px}
+.rc h2{font-size:34px;margin:2px 0 4px;line-height:1.05}
+.big{font:700 52px Fredoka;line-height:1;margin:12px 0 2px;color:var(--ink)}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 20px;text-align:left}
+.rgrid div{background:#f6f1ff;border-radius:14px;padding:8px 12px;font-size:13px}
+.rgrid b{display:block;font:600 20px Fredoka}
+.best{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:6px}
+.best .thumb{width:64px;height:80px}
+</style>
+<section class="ov" id="title">
+  <img class="art" src="assets/title_art.webp" alt="">
+  <div class="tc">
+    <img class="logo" src="assets/logo_game.webp" alt="Clout Chaser">
+    <p>One day, five spots, one phone. Sign the real brand deals, dodge the scams and post A+ selfies to grow your following before the sun goes down.</p>
+    <button class="go" id="start" disabled>Loading…</button>
+    <div class="how">
+      <div><b>Deals</b>Swipe right to sign, left to pass. Too good to be true? It's a scam.</div>
+      <div><b>Selfies</b>Snap on a cute pose with the sun in the white box.</div>
+      <div><b>#ad</b>Signed brands ride along in your next shot. An A pays a bonus.</div>
+    </div>
+    <div class="keys">Keys: Tab switches apps · ← / → decline or sign · Space snaps a selfie</div>
+    <div class="keys" id="hs"></div>
+  </div>
+</section>
+<section class="ov hide" id="res">
+  <div class="rc">
+    <small>THAT'S A WRAP</small>
+    <h2 id="rank">Rising star</h2>
+    <div class="big" id="rfol">0</div><div>followers</div>
+    <div class="best" id="rbest"></div>
+    <div class="rgrid" id="rgrid"></div>
+    <button class="go" id="again">Post again tomorrow</button>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id), A='assets/';
+const POSES=['neutral','duckface','peace','smize','laughing','blink','sneeze','looking_away'];
+const PQ={neutral:.72,duckface:.86,peace:1,smize:1,laughing:.95,blink:0,sneeze:0,looking_away:.1};
+const PWHY={blink:'You blinked!',sneeze:'Mid-sneeze…',looking_away:'Not even looking'};
+const LT=30;
+const LOCS=[
+ {id:'bedroom',name:'Bedroom',h0:8,h1:10,b:['dog','pigeon'],m:1},
+ {id:'cafe',name:'Café',h0:10,h1:13,b:['waiter_tray','stranger_photobomb','pigeon'],m:1.1},
+ {id:'gym',name:'Gym',h0:13,h1:16,b:['stranger_photobomb','dog'],m:1.2},
+ {id:'beach',name:'Beach',h0:16,h1:19,b:['seagull','dog','pigeon'],m:1.35},
+ {id:'rooftop',name:'Rooftop',h0:19,h1:21,b:['pigeon','stranger_photobomb','seagull'],m:1.6}];
+const BOMB={pigeon:{k:'fly',w:.42,why:'Pigeon photobomb!'},seagull:{k:'fly',w:.48,why:'A seagull stole the shot'},dog:{k:'walk',w:.5,why:'Dog zoomies in frame'},waiter_tray:{k:'walk',w:.66,why:'Waiter walked through'},stranger_photobomb:{k:'peek',w:.66,why:'Photobombed by a stranger'}};
+const LEGIT=[
+ {id:'fizzle',n:'Fizzle',p:[900,1800],m:['Hi! Big fan of your feed. One post with our new Berry Fizz can, flat fee, contract attached.','Our summer drop needs your glow. One selfie with a can, usage rights for 30 days.'],t:['1 post','Contract attached']},
+ {id:'glowdrop',n:'Glowdrop',p:[1400,2600],m:['We\'d love to send you our Dew Serum. Honest review only — you keep creative control.','Partnership offer: one post featuring the serum. Paid on delivery, no exclusivity.'],t:['Honest review','Paid on posting']},
+ {id:'bounceloop',n:'Bounceloop',p:[1000,2000],m:['Our resistance bands are made for creators on the move. One post, standard rate.','Hey! Fitness collab? Show the bands in a selfie, we pay within 14 days.'],t:['1 post','Net 14']},
+ {id:'hushpods',n:'Hushpods',p:[1800,3200],m:['Launching our new buds next week. Feature them in one selfie, signed brief attached.','Loved your last post. Paid placement for one photo — brief and contract in the thread.'],t:['Brief attached','Disclose #ad']},
+ {id:'pawsome',n:'Pawsome',p:[700,1400],m:['Wholesome collab? One cute post with our treats bag. Fee paid by invoice.','Small family brand here! One post, fair rate, we handle shipping.'],t:['Invoice','Free shipping']},
+ {id:'wanderly',n:'Wanderly',p:[1500,2800],m:['Travel app partnership: one post with our passport kit, code for your followers.','We\'d love you as a Wanderly creator. One post now, more if it lands.'],t:['Creator code','1 post']}];
+const SCAM=[
+ {id:'skinnysip',n:'SkinnySip',p:[6000,9000],m:['OMG babe!!! Post our detox tea and say it melts 10 lbs in 3 days!! Just pay $149 for your starter kit first','Ambassador spot open!!! Buy 3 boxes ($299) to unlock your $$$ commission'],t:['Pay $149 first','Miracle claims']},
+ {id:'mooncoin',n:'MoonCoin',p:[12000,20000],m:['GUARANTEED 1000x returns!! Send your wallet seed phrase to receive $15k in MOON instantly','Shill MOON to your fans, payment in MOON (definitely worth a lot soon)'],t:['Seed phrase','Guaranteed returns']},
+ {id:'mysterygummies',n:'Mystery Gummies',p:[7000,11000],m:['Doctors HATE these gummies. Tell followers they cure anxiety and we pay $8k. No ingredients list lol','Say our gummies replace sleep!! Contract? we dont do those'],t:['No contract','Health claims']},
+ {id:'luxxbag',n:'Luxxbag',p:[5000,8000],m:['Authentic* designer bag for you!! Just cover $89 customs + tag us. *mostly authentic','Free luxury bag!! Click our link and log in with your account password to claim'],t:['Pay customs','Wants password']}];
+const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>{const s=n<0?'-':'';n=Math.abs(n);return s+(n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Math.round(n).toLocaleString())};
+const money=n=>'$'+Math.round(n).toLocaleString();
+
+/* ---------- preload ---------- */
+const files=['hands_phone','hands_phone_selfie','title_art','logo_game','inf_avatar','lens_smudge','fx_camera_flash','fx_heart','fx_sparkle','fx_star','fx_confetti_1','fx_confetti_2','fx_confetti_3','fx_fire','fx_money','grade_aplus','grade_a','grade_b','grade_c','grade_f',...POSES.map(p=>'inf_'+p),...Object.keys(BOMB),...LOCS.flatMap(l=>['bg_'+l.id+'_blur','bg_'+l.id+'_selfie']),...[...LEGIT,...SCAM].flatMap(b=>['logo_'+b.id,'prod_'+b.id])];
+let loaded=0;const st=$('start');
+files.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{loaded++;st.textContent=loaded<files.length?`Loading ${Math.round(loaded/files.length*100)}%`:'Start the day';if(loaded===files.length)st.disabled=false};i.src=A+f+'.webp'});
+const scene=$('scene'), poseEls={};
+POSES.forEach(p=>{const i=document.createElement('img');i.className='pose';i.src=A+'inf_'+p+'.webp';i.alt='';scene.insertBefore(i,$('prod'));poseEls[p]=i});
+let hs=0;try{hs=+localStorage.getItem('cc-best')||0}catch(e){}
+const showHs=()=>{$('hs').textContent=hs?`Best day so far: ${fmt(hs)} followers`:''};showHs();
+
+/* ---------- sound ---------- */
+let ac=null,muted=false;
+function tone(f,d,type='sine',v=.12,w=0,f2){if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function noise(d,v=.2,hp=2000){if(!ac||muted)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start()}
+const SFX={shut:()=>{noise(.09,.3,3000);tone(1800,.04,'square',.05)},ding:()=>{tone(988,.12,'sine',.1);tone(1319,.2,'sine',.1,.09)},cash:()=>{[1047,1319,1568].forEach((f,i)=>tone(f,.14,'triangle',.1,i*.07))},bad:()=>tone(160,.35,'sawtooth',.08,0,90),good:()=>{tone(784,.1,'triangle',.1);tone(1175,.18,'triangle',.1,.08)},wipe:()=>noise(.18,.12,800),swoosh:()=>tone(300,.25,'sine',.06,0,900)};
+$('mute').onclick=()=>{muted=!muted;$('wave').style.display=muted?'none':''};
+
+/* ---------- phone geometry ---------- */
+const G={A:{cx:539.5,cy:904.5,w:413,h:921,r:0},B:{cx:613.85,cy:813.46,w:305,h:654,r:-11.69}};
+let cam=false,uiH=780;
+function layout(){
+  const vw=innerWidth,vh=innerHeight,H=Math.min(vh*.86,cam?vw*.98/.68:vw*.94/.48),sx=vw/2,sy=vh*.5;
+  for(const [k,el] of [['A',$('hA')],['B',$('hB')]]){const g=G[k],s=H/g.h;Object.assign(el.style,{width:1080*s+'px',left:sx-g.cx*s+'px',top:sy-g.cy*s+'px'})}
+  const g=G[cam?'B':'A'],s=H/g.h,w=g.w*s*1.035,h=H*1.015,sc=w/360;uiH=h/sc;
+  Object.assign($('screen').style,{width:w+'px',height:h+'px',left:sx-w/2+'px',top:sy-h/2+'px',transform:`rotate(${g.r}deg)`});
+  $('ui').style.transform=`scale(${sc})`;$('ui').style.height=uiH+'px';
+  const c=$('cam');c.style.top=-(34+56)+'px';c.style.bottom=-70+'px';
+  $('hA').style.opacity=cam?0:1;$('hB').style.opacity=cam?1:0;
+}
+addEventListener('resize',layout);layout();
+function setMode(c){if(c===cam)return;cam=c;$('ui').classList.toggle('cam',c);$('tdm').classList.toggle('on',!c);$('tcam').classList.toggle('on',c);SFX.swoosh();layout();if(c)$('notif').classList.remove('on')}
+$('tdm').onclick=()=>setMode(false);$('tcam').onclick=()=>setMode(true);$('notif').onclick=()=>setMode(false);
+
+/* ---------- state ---------- */
+let S,last=0,running=false,bgFlip=false;
+function reset(){if(S&&S.bomb)S.bomb.el.remove();S={t:0,loc:-1,fol:10000,shown:10000,cash:0,deals:[],nextDeal:2,lastBrand:'',spons:[],pose:'neutral',poseT:0,ph:0,spd:1.6,lp:.5,bomb:null,nextBomb:rnd(4,7),smudge:false,nextSmudge:rnd(10,16),cool:0,streak:0,shots:0,best:null,signed:0,dodged:0,fell:0,earned:0};
+  $('stack').querySelectorAll('.card').forEach(c=>c.remove());POSES.forEach(p=>poseEls[p].classList.remove('on'));$('thumb').innerHTML='';$('streak').innerHTML='';$('hint').style.opacity=1;poseEls[S.pose].classList.add('on');setSmudge(false);renderDeals();renderSpons();updHud()}
+function setPose(p){poseEls[S.pose].classList.remove('on');S.pose=p;poseEls[p].classList.add('on')}
+function gotoLoc(i){S.loc=i;const L=LOCS[i];bgFlip=!bgFlip;const front=$(bgFlip?'bg2':'bg1'),back=$(bgFlip?'bg1':'bg2');front.src=A+'bg_'+L.id+'_blur.webp';front.style.opacity=1;back.style.opacity=0;$('cbg').src=A+'bg_'+L.id+'_selfie.webp';$('locn').textContent=L.name;
+  if(i>0){$('tvn').textContent=L.name;$('tvt').textContent=hr(L.h0);$('travel').classList.add('on');setTimeout(()=>$('travel').classList.remove('on'),1400);SFX.swoosh()}}
+const hr=h=>{const H=Math.floor(h),M=Math.floor((h-H)*60),hh=(H%12)||12;return hh+':'+String(M).padStart(2,'0')+(H<12?' AM':' PM')};
+
+/* ---------- toast / fx ---------- */
+let toastT;function toast(msg,cls=''){const t=$('toast');t.textContent=msg;t.className='toast on '+cls;clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast',2200)}
+function burst(name,n,x,y,spread=140){for(let i=0;i<n;i++){const im=document.createElement('img');im.src=A+name+'.webp';im.alt='';$('fx').appendChild(im);const dx=rnd(-spread,spread),dy=rnd(-260,-120),r=rnd(-60,60),s=rnd(.6,1.2);
+  im.animate([{transform:`translate(${x-22}px,${y-22}px) scale(.3)`,opacity:0},{transform:`translate(${x-22+dx*.4}px,${y-22+dy*.4}px) scale(${s})`,opacity:1,offset:.25},{transform:`translate(${x-22+dx}px,${y-22+dy}px) rotate(${r}deg) scale(${s*.8})`,opacity:0}],{duration:rnd(900,1400),easing:'cubic-bezier(.2,.7,.3,1)',delay:i*30}).onfinish=()=>im.remove()}}
+function addFol(n){S.fol=Math.max(0,S.fol+n)}
+function updHud(){$('cash').textContent=money(S.cash);$('fol').textContent=fmt(S.shown)}
+
+/* ---------- deals ---------- */
+function spawnDeal(){const scam=Math.random()<.4;let b;do b=pick(scam?SCAM:LEGIT);while(b.id===S.lastBrand);S.lastBrand=b.id;
+  const d={b,scam,pay:Math.round(rnd(...b.p)/50)*50,msg:pick(b.m),life:Math.max(9,15-S.loc*1.3),age:0};S.deals.push(d);renderDeals();SFX.ding();
+  if(cam){$('nimg').src=A+'logo_'+b.id+'.webp';$('nt').textContent=b.n;$('notif').classList.add('on');setTimeout(()=>$('notif').classList.remove('on'),2600)}}
+function cardEl(d){const c=document.createElement('div');c.className='card';c.innerHTML=`<div class="ch"><img src="${A}logo_${d.b.id}.webp" alt=""><div><b>${d.b.n}</b><small>Brand partnership</small></div><span class="pay">${money(d.pay)}</span></div><div class="pimg"><img src="${A}prod_${d.b.id}.webp" alt=""></div><div class="msg"></div><div class="terms">${d.b.t.map(x=>`<span>${x}</span>`).join('')}</div><div class="exp"><i></i></div><div class="stamp-lbl yes">SIGN</div><div class="stamp-lbl no">PASS</div>`;c.querySelector('.msg').textContent=d.msg;d.el=c;drag(c,d);return c}
+function renderDeals(){const st=$('stack');S.deals.forEach((d,i)=>{if(!d.el)st.appendChild(cardEl(d));d.el.classList.toggle('back',i>0);d.el.style.zIndex=10-i;d.el.style.display=i<2?'':'none'});
+  $('empty').style.display=S.deals.length?'none':'';$('qn').textContent=S.deals.length+' waiting';const bd=$('badge');bd.textContent=S.deals.length;bd.style.display=S.deals.length?'block':'none'}
+function decide(yes){const d=S.deals[0];if(!d||!running)return;S.deals.shift();const el=d.el;el.style.transition='transform .35s,opacity .35s';el.style.transform=`translateX(${yes?420:-420}px) rotate(${yes?18:-18}deg)`;el.style.opacity=0;setTimeout(()=>el.remove(),360);
+  const W=360;if(yes&&!d.scam){S.cash+=d.pay;S.earned+=d.pay;addFol(150);S.signed++;S.spons.push(d);toast(`Signed ${d.b.n} · +${money(d.pay)}`,'good');SFX.cash();burst('fx_money',8,W/2,uiH*.5);renderSpons()}
+  else if(yes&&d.scam){const loss=Math.round(1500+S.fol*.12);addFol(-loss);S.fell++;toast(`Exposed! #${d.b.id}scam is trending · -${fmt(loss)}`,'bad');SFX.bad();$('ui').classList.remove('shake');void $('ui').offsetWidth;$('ui').classList.add('shake')}
+  else if(!yes&&d.scam){addFol(300);S.dodged++;toast(`Scam dodged · +300 trust followers`,'good');SFX.good();burst('fx_sparkle',6,W/2,uiH*.5)}
+  else toast(`Passed on ${d.b.n}`);
+  renderDeals()}
+function drag(c,d){let x0=null,dx=0;c.onpointerdown=e=>{if(S.deals[0]!==d)return;x0=e.clientX;c.setPointerCapture(e.pointerId);c.classList.add('drag')};
+  c.onpointermove=e=>{if(x0===null)return;const sc=$('screen').getBoundingClientRect().width/360;dx=(e.clientX-x0)/sc;c.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;c.querySelector('.yes').style.opacity=Math.max(0,dx/90);c.querySelector('.no').style.opacity=Math.max(0,-dx/90)};
+  c.onpointerup=c.onpointercancel=()=>{if(x0===null)return;x0=null;c.classList.remove('drag');if(Math.abs(dx)>90)decide(dx>0);else{c.style.transform='';c.querySelectorAll('.stamp-lbl').forEach(s=>s.style.opacity=0)}dx=0}}
+$('yes').onclick=()=>decide(true);$('no').onclick=()=>decide(false);
+function renderSpons(){const d=S.spons[0],p=$('prod'),t=$('adtag');if(!d){p.style.display=t.style.display='none';return}p.src=A+'prod_'+d.b.id+'.webp';p.style.display='block';p.style.bottom='190px';t.style.display='block';t.style.bottom='176px';t.textContent='#ad · '+d.b.n}
+
+/* ---------- camera ---------- */
+function setSmudge(on){S&&(S.smudge=on);$('smudge').style.opacity=on?.85:0;$('wipe').style.display=on?'block':'none'}
+$('cam').addEventListener('pointerdown',e=>{if(e.target.closest('.camctl'))return;if(S.smudge){setSmudge(false);SFX.wipe();S.nextSmudge=rnd(12,20)}});
+function spawnBomb(){const id=pick(LOCS[S.loc].b),B=BOMB[id],el=document.createElement('img');el.className='bomb';el.src=A+id+'.webp';el.alt='';const w=B.w*360;el.style.width=w+'px';scene.insertBefore(el,$('smudge'));
+  const dir=Math.random()<.5?1:-1;S.bomb={id,B,el,w,dir,t:0,dur:B.k==='peek'?2.6:rnd(2.2,3),y:B.k==='fly'?rnd(.08,.3):0}}
+function stepBomb(dt){const b=S.bomb;if(!b)return;b.t+=dt;const u=b.t/b.dur,W=360,H=uiH+160;let cx,top;
+  if(b.B.k==='peek'){const e=u<.18?u/.18:u>.82?(1-u)/.18:1;cx=b.dir>0?-b.w/2+e*b.w*.62:W+b.w/2-e*b.w*.62;top=H-b.w*1.05-70}
+  else{cx=b.dir>0?-b.w/2+u*(W+b.w):W+b.w/2-u*(W+b.w);top=b.B.k==='fly'?H*b.y+Math.sin(b.t*9)*14:H-b.w-70-Math.abs(Math.sin(b.t*8))*22}
+  const flip=(b.B.k==='peek'?b.dir<0:b.dir<0)?-1:1;b.el.style.transform=`translate(${cx-b.w/2}px,${top}px) scaleX(${flip})`;
+  b.cx=cx;if(u>=1){b.el.remove();S.bomb=null;S.nextBomb=rnd(3.5,7)-S.loc*.4}}
+function bombIn(){const b=S.bomb;if(!b)return false;const l=Math.max(0,b.cx-b.w/2),r=Math.min(360,b.cx+b.w/2);return (r-l)/b.w>.3}
+function snap(){if(!running||!cam||S.cool>0)return;S.cool=.9;$('shut').classList.add('cool');$('hint').style.opacity=0;SFX.shut();
+  $('flash').animate([{opacity:.95},{opacity:0}],{duration:380});
+  const pq=PQ[S.pose],lq=Math.max(0,1-Math.abs(S.lp-.5)/.36),bomb=bombIn();let sc=15+50*pq+35*lq-(bomb?38:0)-(S.smudge?22:0);
+  const g=sc>=90?'aplus':sc>=78?'a':sc>=62?'b':sc>=42?'c':'f',GL={aplus:'A+',a:'A',b:'B',c:'C',f:'F'};
+  let why=PWHY[S.pose]||(bomb?S.bomb.B.why:S.smudge?'Smudgy lens':S.lp>.72?'Way overexposed':S.lp<.28?'Too dark to see':lq>.8&&pq>=.95?'Serving looks!':lq>.6?'Nice light':'Light was a bit off');
+  if(bomb&&PWHY[S.pose])why=S.bomb.B.why;
+  const L=LOCS[S.loc],base={aplus:1800,a:1100,b:500,c:150,f:-250}[g];
+  if(g==='aplus'||g==='a')S.streak++;else S.streak=0;const hot=S.streak>=3;
+  let gain=Math.round(base*(base>0?L.m:1)*(hot&&base>0?1.5:1));addFol(gain);S.shots++;
+  const sp=S.spons[0];let extra='';
+  if(sp){if(g==='aplus'||g==='a'){const bon=Math.round(sp.pay*.5/50)*50;S.cash+=bon;S.earned+=bon;addFol(500);extra=` · ${sp.b.n} bonus +${money(bon)}`;S.spons.shift();SFX.cash()}else if(g!=='f'){S.spons.shift();extra=` · ${sp.b.n} post delivered`}else extra=` · ${sp.b.n} wants a reshoot`;renderSpons()}
+  toast(`${GL[g]} selfie · ${gain>=0?'+':''}${fmt(gain)} followers${extra}`,gain>0?'good':'bad');
+  const s=$('stamp');s.src=A+'grade_'+g+'.webp';s.animate([{transform:'scale(2.4) rotate(-25deg)',opacity:0},{transform:'scale(1) rotate(-8deg)',opacity:1,offset:.25},{transform:'scale(1) rotate(-8deg)',opacity:1,offset:.8},{transform:'scale(.9) rotate(-8deg)',opacity:0}],{duration:1500,easing:'ease-out'});
+  $('why').textContent=why;$('why').animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:1500});
+  const yC=uiH*.45;if(g==='aplus'){burst('fx_confetti_1',6,180,yC,170);burst('fx_confetti_2',6,180,yC,170);burst('fx_confetti_3',6,180,yC,170);burst('fx_star',4,180,yC);SFX.good()}else if(g==='a'){burst('fx_heart',10,180,yC);SFX.good()}else if(g==='b')burst('fx_heart',4,180,yC);else if(g==='f')SFX.bad();
+  $('streak').innerHTML=hot?`<img src="${A}fx_fire.webp" alt="">x${S.streak}`:'';
+  const th=shotHTML(L.id,S.pose,g);$('thumb').innerHTML=th;
+  const rankV={aplus:5,a:4,b:3,c:2,f:1}[g]*10+sc/100;if(!S.best||rankV>S.best.v)S.best={v:rankV,html:th}}
+function shotHTML(loc,pose,g){return `<img src="${A}bg_${loc}_selfie.webp" alt="" style="inset:0;width:100%;height:100%;object-fit:cover"><img src="${A}inf_${pose}.webp" alt="" style="width:110%;left:-5%;bottom:-8%"><img class="g" src="${A}grade_${g}.webp" alt="">`}
+$('shut').onclick=snap;
+
+/* ---------- loop ---------- */
+function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000||0));last=now;if(running)tick(dt);requestAnimationFrame(frame)}
+function tick(dt){S.t+=dt;const li=Math.min(LOCS.length-1,Math.floor(S.t/LT));if(li!==S.loc)gotoLoc(li);const L=LOCS[S.loc],lt=(S.t-li*LT)/LT;
+  $('clock').textContent=hr(L.h0+(L.h1-L.h0)*lt).replace(/ [AP]M/,'');$('prog').style.width=(S.t/(LT*LOCS.length)*100)+'%';$('batt').setAttribute('width',Math.max(2,16*(1-S.t/(LT*LOCS.length)*.85)));
+  if(S.t>=LT*LOCS.length)return end();
+  S.nextDeal-=dt;if(S.nextDeal<=0){if(S.deals.length<4)spawnDeal();S.nextDeal=rnd(5,8)-S.loc*.5}
+  for(const d of [...S.deals]){d.age+=dt;const i=d.el&&d.el.querySelector('.exp i');if(i)i.style.width=Math.max(0,100-d.age/d.life*100)+'%';if(d.age>=d.life){S.deals.splice(S.deals.indexOf(d),1);d.el.remove();if(!d.scam)toast(`${d.b.n} ghosted you`);renderDeals()}}
+  S.poseT-=dt;if(S.poseT<=0){const bad=Math.random()<.3,p=bad?pick(['blink','sneeze','looking_away']):pick(['neutral','duckface','peace','smize','laughing']);setPose(p);const f=1-S.loc*.08;S.poseT=(bad?rnd(.35,.7):rnd(.7,1.4))*f}
+  S.ph+=dt*S.spd;if(Math.random()<dt*.6)S.spd=rnd(1.2,2.1)+S.loc*.25;S.lp=Math.min(1,Math.max(0,.5+.47*Math.sin(S.ph)));
+  $('knob').style.top=(1-S.lp)*100+'%';scene.style.filter=`brightness(${(.45+1.1*S.lp).toFixed(2)}) saturate(${(1.25-Math.abs(S.lp-.5)*.9).toFixed(2)})`;
+  if(S.bomb)stepBomb(dt);else{S.nextBomb-=dt;if(S.nextBomb<=0)spawnBomb()}
+  if(!S.smudge){S.nextSmudge-=dt;if(S.nextSmudge<=0)setSmudge(true)}
+  if(S.cool>0){S.cool-=dt;if(S.cool<=0)$('shut').classList.remove('cool')}
+  S.shown+=(S.fol-S.shown)*Math.min(1,dt*6);if(Math.abs(S.fol-S.shown)<1)S.shown=S.fol;updHud()}
+requestAnimationFrame(frame);
+
+function start(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
+  reset();S.loc=-1;gotoLoc(0);setMode(false);$('title').classList.add('hide');$('res').classList.add('hide');running=true;last=performance.now()}
+function end(){running=false;S.shown=S.fol;updHud();const f=S.fol;
+  const rk=f<15000?'Nano creator':f<30000?'Micro-influencer':f<60000?'Rising star':f<100000?'Mega influencer':'Internet icon';
+  $('rank').textContent=rk;$('rfol').textContent=fmt(f);
+  const isBest=f>hs;if(isBest){hs=f;try{localStorage.setItem('cc-best',f)}catch(e){}}showHs();
+  $('rbest').innerHTML=S.best?`<div class="thumb">${S.best.html}</div><span style="text-align:left;font-size:13px"><b class="f" style="font-size:16px;display:block">Best shot of the day</b>${isBest?'New personal best!':'Best day: '+fmt(hs)}</span>`:'<span style="font-size:13px">No selfies posted today. Bold strategy.</span>';
+  $('rgrid').innerHTML=[['Brand money',money(S.cash)],['Selfies posted',S.shots],['Deals signed',S.signed],['Scams dodged',S.dodged],['Scams fallen for',S.fell],['Sponsors left waiting',S.spons.length]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+  setTimeout(()=>{$('res').classList.remove('hide');$('again').focus()},700);if(f>=30000)burst('fx_confetti_1',10,180,uiH*.4,170)}
+st.onclick=start;$('again').onclick=start;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){running=false;S.paused=true}else if(!document.hidden&&S&&S.paused){S.paused=false;running=true;last=performance.now()}});
+addEventListener('keydown',e=>{if(!running)return;if(e.key==='Tab'){e.preventDefault();setMode(!cam)}else if(e.key==='1')setMode(false);else if(e.key==='2')setMode(true);else if(cam&&(e.key===' '||e.key==='Enter')){e.preventDefault();snap()}else if(!cam&&e.key==='ArrowRight')decide(true);else if(!cam&&e.key==='ArrowLeft')decide(false)});
+}
+</script>
+</body>
+</html>
