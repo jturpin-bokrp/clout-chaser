@@ -67,7 +67,7 @@ h1,h2,h3,b.f{font-family:Fredoka,'DM Sans',sans-serif}
 .tab.on{opacity:1}
 .tab svg{width:26px;height:26px}
 .badge{position:absolute;top:-4px;left:62px;background:var(--pink);color:#fff;font:700 11px 'DM Sans';border-radius:10px;padding:1px 6px;display:none}
-.toast{position:absolute;left:50%;top:96px;transform:translate(-50%,-20px);opacity:0;z-index:8;background:var(--ink);color:#fff;font:600 13px 'DM Sans';padding:8px 14px;border-radius:18px;white-space:nowrap;transition:.3s;pointer-events:none;max-width:330px;overflow:hidden;text-overflow:ellipsis}
+.toast{position:absolute;left:50%;top:96px;transform:translate(-50%,-20px);opacity:0;z-index:8;background:var(--ink);color:#fff;font:600 13px 'DM Sans';padding:8px 14px;border-radius:18px;white-space:pre-line;text-align:center;line-height:1.35;width:max-content;transition:.3s;pointer-events:none;max-width:320px}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .toast.bad{background:#e2264d}.toast.good{background:#13a594}
 .notif{position:absolute;left:10px;right:10px;top:-80px;z-index:9;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:18px;padding:10px 12px;box-shadow:0 8px 24px rgba(42,22,64,.25);transition:top .35s cubic-bezier(.3,.7,.2,1);color:var(--ink);text-align:left}
@@ -359,7 +359,7 @@ function snap(){if(!running||!cam||S.cool>0)return;S.cool=.9;$('shut').classList
   if(g==='aplus'||g==='a')S.streak++;else S.streak=0;const hot=S.streak>=3;
   let gain=Math.round(base*(base>0?L.m:1)*(hot&&base>0?1.5:1));addFol(gain);S.shots++;
   const sp=S.spons[0];let extra='';
-  if(sp){if(g==='aplus'||g==='a'){const bon=Math.round(sp.pay*.5/50)*50;S.cash+=bon;S.earned+=bon;addFol(500);extra=` · ${sp.b.n} bonus +${money(bon)}`;S.spons.shift();SFX.cash()}else if(g!=='f'){S.spons.shift();extra=` · ${sp.b.n} post delivered`}else extra=` · ${sp.b.n} wants a reshoot`;renderSpons()}
+  if(sp){if(g==='aplus'||g==='a'){const bon=Math.round(sp.pay*.5/50)*50;S.cash+=bon;S.earned+=bon;addFol(500);extra=`\n${sp.b.n} bonus +${money(bon)}`;S.spons.shift();SFX.cash()}else if(g!=='f'){S.spons.shift();extra=`\n${sp.b.n} post delivered`}else extra=`\n${sp.b.n} wants a reshoot`;renderSpons()}
   toast(`${GL[g]} selfie · ${gain>=0?'+':''}${fmt(gain)} followers${extra}`,gain>0?'good':'bad');
   const s=$('stamp');s.src=A+'grade_'+g+'.webp';s.animate([{transform:'scale(2.4) rotate(-25deg)',opacity:0},{transform:'scale(1) rotate(-8deg)',opacity:1,offset:.25},{transform:'scale(1) rotate(-8deg)',opacity:1,offset:.8},{transform:'scale(.9) rotate(-8deg)',opacity:0}],{duration:1500,easing:'ease-out'});
   $('why').textContent=why;$('why').animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:1500});
